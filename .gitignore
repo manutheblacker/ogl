@@ -13,3 +13,5 @@ OpenGL-tutorial_v*
 .DS_Store
 tutorial01_first_window/tutorial01
 tutorial01_first_window/tt1
+.cache
+tutorial02_red_triangle/tutorial02

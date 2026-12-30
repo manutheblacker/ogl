@@ -1,0 +1,16 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug active file",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${fileDirname}/${fileBasenameNoExtension}",
+            "cwd": "${fileDirname}",
+            "args": [],
+            "stopOnEntry": false,
+            "console": "integratedTerminal",
+            "preLaunchTask": "compile active file"
+        }
+    ]
+}

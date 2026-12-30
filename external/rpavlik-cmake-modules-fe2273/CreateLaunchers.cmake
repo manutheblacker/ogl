@@ -207,6 +207,35 @@ macro(_launcher_process_args)
 	endforeach()
 endmacro()
 
+# CMake 4 removed reading the LOCATION target property (CMP0026 NEW).
+# Resolve the executable path from its output directory/name properties
+# instead. The optional third argument is a configuration name for
+# multi-config generators.
+function(_launcher_resolve_target_file _out _target)
+	set(_config "${ARGN}")
+	if(_config)
+		string(TOUPPER "${_config}" _config_upper)
+		get_target_property(_dir ${_target} RUNTIME_OUTPUT_DIRECTORY_${_config_upper})
+		get_target_property(_name ${_target} OUTPUT_NAME_${_config_upper})
+		if(NOT _name OR _name MATCHES "-NOTFOUND$")
+			get_target_property(_name ${_target} OUTPUT_NAME)
+		endif()
+		if(NOT _dir OR _dir MATCHES "-NOTFOUND$")
+			set(_dir "${CMAKE_CURRENT_BINARY_DIR}/${_config}")
+		endif()
+	else()
+		get_target_property(_dir ${_target} RUNTIME_OUTPUT_DIRECTORY)
+		get_target_property(_name ${_target} OUTPUT_NAME)
+		if(NOT _dir OR _dir MATCHES "-NOTFOUND$")
+			set(_dir "${CMAKE_CURRENT_BINARY_DIR}")
+		endif()
+	endif()
+	if(NOT _name OR _name MATCHES "-NOTFOUND$")
+		set(_name "${_target}")
+	endif()
+	set(${_out} "${_dir}/${_name}${CMAKE_EXECUTABLE_SUFFIX}" PARENT_SCOPE)
+endfunction()
+
 macro(_launcher_produce_vcproj_user)
 	if(MSVC)
 		file(READ
@@ -214,9 +243,8 @@ macro(_launcher_produce_vcproj_user)
 			_perconfig)
 		set(USERFILE_CONFIGSECTIONS)
 		foreach(USERFILE_CONFIGNAME ${CMAKE_CONFIGURATION_TYPES})
-			get_target_property(USERFILE_${USERFILE_CONFIGNAME}_COMMAND
-				${_targetname}
-				LOCATION_${USERFILE_CONFIGNAME})
+			_launcher_resolve_target_file(USERFILE_${USERFILE_CONFIGNAME}_COMMAND
+				${_targetname} ${USERFILE_CONFIGNAME})
 			file(TO_NATIVE_PATH
 				"${USERFILE_${USERFILE_CONFIGNAME}_COMMAND}"
 				USERFILE_${USERFILE_CONFIGNAME}_COMMAND)
@@ -250,9 +278,8 @@ macro(_launcher_create_target_launcher)
 	if(CMAKE_CONFIGURATION_TYPES)
 		# Multi-config generator - multiple launchers
 		foreach(_config ${CMAKE_CONFIGURATION_TYPES})
-			get_target_property(USERFILE_${_config}_COMMAND
-				${_targetname}
-				LOCATION_${_config})
+			_launcher_resolve_target_file(USERFILE_${_config}_COMMAND
+				${_targetname} ${_config})
 			file(TO_NATIVE_PATH
 				"${USERFILE_${_config}_COMMAND}"
 				USERFILE_COMMAND)
@@ -263,9 +290,7 @@ macro(_launcher_create_target_launcher)
 		endforeach()
 	else()
 		# Single-config generator - single launcher
-		get_target_property(USERFILE_COMMAND
-			${_targetname}
-			LOCATION)
+		_launcher_resolve_target_file(USERFILE_COMMAND ${_targetname})
 		file(TO_NATIVE_PATH
 			"${USERFILE_COMMAND}"
 			USERFILE_COMMAND)
