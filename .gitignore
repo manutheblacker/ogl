@@ -15,3 +15,8 @@ tutorial01_first_window/tutorial01
 tutorial01_first_window/tt1
 .cache
 tutorial02_red_triangle/tutorial02
+tutorial04_colored_cube/tutorial04
+.gitignore
+tutorial03_matrices/tutorial03
+.gitignore
+tutorial06_keyboard_and_mouse/tutorial06
